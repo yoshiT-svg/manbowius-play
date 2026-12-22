@@ -6019,7 +6019,7 @@ function drawPlayer() {
   const mood = P.idleT > 7 ? 'sleep' : P.moodT > 0 ? (P.mood || 'sparkle') : P.charge >= 1 ? 'sparkle' : (W.warn > 0 || P.charge > 0) ? 'brave' : (G.D && G.D.kids && P.hearts === 1) ? 'brave' : 'normal';
   ART.manbo(ctx, P.flapT || W.t, { stage: form, tilt: P.tilt, mood });
   if (P.belly > 0.3) { ctx.save(); ctx.globalAlpha = 0.4 * P.belly; C(ctx, 15, 5, 6 * P.belly + 2); ctx.fillStyle = '#ff9db8'; ctx.fill(); ctx.restore(); }
-  if (P.idleT > 7) { const zz = (W.t * 0.7) % 1; txt('Z', P.x + 26 + zz * 8, P.y - 30 - zz * 16, 13 + zz * 7, 'rgba(190,225,255,0.85)', 'center', 1 - zz * 0.5); }
+  if (P.idleT > 7) { const zz = (W.t * 0.7) % 1; txt('Z', 26 + zz * 10, -30 - zz * 20, (13 + zz * 7) / sc, 'rgba(190,225,255,0.85)', 'center', 1 - zz * 0.5); }
   if (G.D && G.D.kids && P.hearts === 1 && P.alive) { ctx.save(); ctx.fillStyle = 'rgba(140,200,255,0.9)'; const dr = (W.t * 22) % 14; E(ctx, 30, -14 + dr * 0.4, 2.2, 3.4); ctx.fill(); ctx.restore(); }
   ctx.restore();
   if (P.shield > 0) { ctx.save(); ctx.translate(P.x + 34, P.y); ctx.scale(0.78, 0.78); ART.scallop(ctx, W.t, { hp: P.shield }); ctx.restore(); }
