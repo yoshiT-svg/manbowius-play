@@ -23,7 +23,11 @@ body{display:flex;align-items:center;justify-content:center;box-sizing:border-bo
 #touch button{position:absolute;opacity:.88;border-radius:50%;border:3px solid rgba(255,255,255,.8);color:#06243f;font-family:inherit;font-weight:bold;touch-action:none;padding:0;white-space:nowrap;line-height:1.15;font-size:clamp(9px,calc(var(--s)*16px),17px)}
 #touch button small{display:block;font-size:.72em;font-weight:normal}
 #touch button.on{transform:scale(.92);filter:brightness(1.3)}
-#tshot{right:3%;bottom:14%;width:15%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),rgba(80,190,255,.5))}
+#tshot{right:3%;bottom:14%;width:15%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),rgba(80,190,255,.5));opacity:.45;transition:opacity .15s}
+#tshot.on{opacity:.95}
+#touch.small #tshot{width:10.5%}
+#touch.left #tshot{right:auto;left:3%}
+#zk{display:block;margin:0 auto;max-width:100%;height:auto}
 #tpower{display:none!important;right:19.5%;bottom:17%;width:11%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),rgba(255,210,80,.6))}
 #thelp{right:6%;bottom:47%;width:9%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),rgba(190,140,255,.6))}
 #tpause{right:1.5%;top:2.5%;width:6.5%;aspect-ratio:1;background:rgba(255,255,255,.55)}
@@ -2304,7 +2308,8 @@ const SE = {
   capture() { seTone(500, 1000, 0.16, 'sine', 0.09); seTone(1000, 1500, 0.1, 'sine', 0.05, 0.08); },
   kick() { seNoise(0.2, 0.12, 700); seTone(180, 640, 0.16, 'sawtooth', 0.04); },
   chain(n) { const f = 523 * Math.pow(1.122, Math.min(n, 14)); seTone(f, f * 1.01, 0.12, 'square', 0.045); seTone(f * 1.5, f * 1.5, 0.1, 'square', 0.025, 0.05); },
-  item() { [880, 1175, 1568].forEach((f, i) => seTone(f, f, 0.08, 'square', 0.04, i * 0.05)); },
+  /* S-02: 食べる音はコンボ数でピッチが上がる（連鎖音 SE.chain と同じ 1.122 系の上昇） */
+  item(combo = 1) { const m = Math.pow(1.122, Math.min(Math.max(0, combo - 1), 10)); [880, 1175, 1568].forEach((f, i) => seTone(f * m, f * m, 0.08, 'square', 0.04, i * 0.05)); },
   power() { [523, 659, 784, 1047, 1319].forEach((f, i) => seTone(f, f * 1.02, 0.09, 'square', 0.045, i * 0.045)); },
   shield() { seTone(1200, 1100, 0.08, 'triangle', 0.08); seTone(2400, 2300, 0.06, 'sine', 0.05); },
   die() { seTone(700, 90, 0.8, 'square', 0.07); seNoise(0.6, 0.15, 600); },
@@ -2431,6 +2436,17 @@ const SONGS = {
     pad: ['A3+C4+E4 - - - - - - - - - - - - - - -'],
   },
 };
+/* S-01 (v0.5.0): ステージ曲にBメロ4小節を足して、ループを約2倍（8小節）にした */
+SONGS.stage1.drums.push('k . h . s . h . k . h k s . h h', 'k . h . s . h . k . h k s . h h', 'k . h . s . h . k . h k s . h h', 'k . h . s . h . k k s . s s s s');
+SONGS.stage1.bass.push('C2 . C3 . C2 . C3 . C2 . C3 . B1 . C2 .', 'G1 . G2 . G1 . G2 . G1 . G2 . F2 . G2 .', 'F2 . F3 . F2 . F3 . F2 . F3 . E2 . F2 .', 'E2 . E3 . E2 . E3 . E2 . E3 . G#2 . B2 .');
+SONGS.stage1.arp.push('C5 . E5 . G5 . C6 . G5 . E5 . G5 . E5 .', 'G4 . B4 . D5 . G5 . D5 . B4 . D5 . B4 .', 'F4 . A4 . C5 . F5 . C5 . A4 . C5 . A4 .', 'E4 . G#4 . B4 . E5 . B4 . G#4 . B4 . G#4 .');
+SONGS.stage1.lead.push('C6 - - - B5 - A5 - G5 - A5 - C6 - - -', 'D6 - - - C6 - B5 - A5 - B5 - G5 - - -', 'A5 - - - C6 - F6 - E6 - C6 - A5 - - -', 'B5 - - - - - G#5 - A5 - - - E5 - - -');
+SONGS.stage1.pad.push('C4+E4+G4 - - - - - - - - - - - - - - -', 'G3+B3+D4 - - - - - - - - - - - - - - -', 'F3+A3+C4 - - - - - - - - - - - - - - -', 'E3+G#3+B3 - - - - - - - - - - - - - - -');
+SONGS.stage2.drums.push('k . . . s . . h k . k . s . . h', 'k . . . s . . h k . k . s . . h', 'k . . . s . . h k . k . s . . h', 'k . . . s . . h k . k . s s s s');
+SONGS.stage2.bass.push('F2 - - . F3 . . . F2 - . . C3 . D3 .', 'C2 - - . C3 . . . C2 - . . G2 . B2 .', 'Bb1 - - . Bb2 . . . Bb1 - . . F2 . D3 .', 'A1 - - . A2 . . . A1 - . . E2 . C#3 .');
+SONGS.stage2.arp.push('F5 A5 C6 F6 C6 A5 F5 A5 C6 F6 C6 A5 F5 A5 C6 A5', 'C5 E5 G5 C6 G5 E5 C5 E5 G5 C6 G5 E5 C5 E5 G5 E5', 'Bb4 D5 F5 Bb5 F5 D5 Bb4 D5 F5 Bb5 F5 D5 Bb4 D5 F5 D5', 'A4 C#5 E5 A5 E5 C#5 A4 C#5 E5 A5 E5 C#5 A4 C#5 E5 C#5');
+SONGS.stage2.lead.push('C6 - - - - - Bb5 - A5 - - - G5 - F5 -', 'E5 - - - G5 - C6 - - - B5 - G5 - E5 -', 'D5 - - - F5 - Bb5 - A5 - - - G5 - F5 -', 'E5 - - - - - C#5 - A4 - - - - - - -');
+SONGS.stage2.pad.push('F3+A3+C4 - - - - - - - - - - - - - - -', 'C3+E3+G3 - - - - - - - - - - - - - - -', 'Bb2+D3+F3 - - - - - - - - - - - - - - -', 'A2+C#3+E3 - - - - - - - - - - - - - - -');
 const TRACKS = ['drums', 'bass', 'arp', 'lead', 'pad'];
 function compileSong(s) {
   const out = { bpm: s.bpm, once: !!s.once, full: !!s.full, voice: s.voice || {}, ev: {}, len: 0 };
@@ -2485,6 +2501,10 @@ const MUSIC = {
 /* =========================================================
    MANBOWIUS -SEVEN SEAS-
    CHANGELOG
+   v0.5.0 (2026-12-25) Phase 5: Claudeブラッシュアップ案 AI-20261225-05 の不具合修正（B-01〜B-10）と推奨8件を実装
+                       （キッズの体当たり・仕掛け緩和、おたすけマンボ、海のずかん、曲のBメロ追加、クリア演出ほか）
+   v0.4.1 (2026-12-23) お昼寝の「Z」の表示位置を修正（座標の二重変換）
+   v0.4.0 (2026-12-20) Phase 4: キッズモード、食事の表情とコンボ、スタンプカード、お昼寝
    v0.3.0 (2026-12-12) Phase 3: STAGE 6 月の海・STAGE 7 銀河の海（星座ボスラッシュ・母船・脱出）、エンディング、2周目
                        修正：助っ人は倒したボスだけ／オキアミ・エビ1個で1段階パワーアップ、ミスで2段階ダウン（やさしいは1）
    v0.2.0 (2026-11-22) Phase 2: STAGE 3 インド洋・STAGE 4 大西洋・STAGE 5 太平洋、助っ人3体、新しい敵8種
@@ -2494,8 +2514,8 @@ const MUSIC = {
    v0.0.1 (2026-11-21) Phase 0: キャラ見本ギャラリー
    URL options: ?debug (判定表示・I=無敵・N=次の面・B=ボスへ) ?speed=4 ?autoplay
    ========================================================= */
-const VERSION = 'v0.4.0';
-const PHASE_LABEL = 'Phase 4（キッズモード・スタンプ）', LAST_STAGE = 6;
+const VERSION = 'v0.5.0';
+const PHASE_LABEL = 'Phase 5（おたすけマンボ・海のずかん）', LAST_STAGE = 6;
 const GW = 960, GH = 540, GDT = 1 / 60;
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has('debug');
@@ -2516,7 +2536,9 @@ const CONFIG = {
 };
 const DIFFS = {
   easy: { label: 'やさしい', note: '残機5・弾がゆっくり・コンティニュー無制限・ミスでパワー1段階ダウン', lives: 5, bullet: 0.7, continues: Infinity, death: 'here', powerLoss: 1, fire: 0.75, hp: 0.8 },
-  kids: { label: 'キッズ', note: 'ハート3つ・あたっても へらない・たま ゆっくり・ミスしても パワーそのまま', lives: 5, bullet: 0.55, continues: Infinity, death: 'here', powerLoss: 0, fire: 0.6, hp: 0.7, kids: true },
+  /* キッズの約束（R-05）: powerLoss: 0 ＝ミスでパワーが下がらない／2周目には入らない（game_p3.js endingButtons で除外）／
+     コンティニューでもパワーはそのまま（game_main.js gameOver で keepPowers を使用）。body: 弾以外の速度倍率、warn: 予告時間の倍率（G-01） */
+  kids: { label: 'キッズ', note: 'ハート3つ（あたると へる）・たま ゆっくり・ミスしても パワーそのまま', lives: 5, bullet: 0.55, continues: Infinity, death: 'here', powerLoss: 0, fire: 0.6, hp: 0.7, kids: true, body: 0.65, warn: 1.5 },
   normal: { label: 'ふつう', note: '残機3・コンティニュー3回・ミスでパワー2段階ダウン', lives: 3, bullet: 1.0, continues: 3, death: 'here', powerLoss: 2, fire: 1, hp: 1 },
   hard: { label: 'むずかしい', note: '弾が速い・撃ち返しあり・ミスでチェックポイントへ', lives: 3, bullet: 1.3, continues: 0, death: 'checkpoint', powerLoss: 2, fire: 1.25, hp: 1.2, revenge: true },
 };
@@ -2547,7 +2569,7 @@ const HELPERS = {
 const BOSS_ORDER = ['emperor', 'polarbear', 'coelacanth', 'whale', 'orca', 'lunarabbit', 'grey'];
 /* ---- save (browser storage, optional) ---- */
 const SAVE_KEY = 'manbowius_save_v1';
-const DEFAULT_SET = { bgm: 0.6, se: 0.8, autoFire: true, shake: true, hitbox: false, vibrate: true, voice: true, fsAuto: true };
+const DEFAULT_SET = { bgm: 0.6, se: 0.8, autoFire: true, shake: true, hitbox: false, vibrate: true, voice: true, fsAuto: true, btnSize: 'big', btnSide: 'right', otasuke: false };
 const SAVE = {
   data: null,
   load() {
@@ -2556,12 +2578,17 @@ const SAVE = {
     d.settings = Object.assign({}, DEFAULT_SET, d.settings || {});
     d.hiscores = Array.isArray(d.hiscores) ? d.hiscores : [];
     d.cheat = Object.assign({}, DEFAULT_CHEAT, d.cheat || {});
-    d.reached = d.reached || 0; d.guided = !!d.guided; d.resume = d.resume || null; d.tips = d.tips || {}; d.freed = Array.isArray(d.freed) ? d.freed : []; d.stamps = Array.isArray(d.stamps) ? d.stamps : [];
+    d.reached = d.reached || 0; d.guided = !!d.guided; d.resume = d.resume || null; d.tips = d.tips || {}; d.freed = Array.isArray(d.freed) ? d.freed : []; d.stamps = Array.isArray(d.stamps) ? d.stamps : []; d.zukan = Array.isArray(d.zukan) ? d.zukan : [];
     this.data = d; return d;
   },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { } },
 };
 const SET = () => SAVE.data.settings;
+/* G-01: 弾以外の速度・予告時間の難易度倍率（キッズだけ body 0.65 / warn 1.5、他は等倍） */
+const dBody = () => (G && G.D && G.D.body) || 1;
+const dWarn = () => (G && G.D && G.D.warn) || 1;
+/* R-01: 海のずかんの遭遇記録（新しい種類を見たときだけ保存する） */
+function seeZukan(k) { if (k && SAVE.data && Array.isArray(SAVE.data.zukan) && !SAVE.data.zukan.includes(k)) { SAVE.data.zukan.push(k); SAVE.save(); } }
 /* ---- cheat mode ---- */
 const DEFAULT_CHEAT = { unlocked: false, inv: false, lives: false, helper: false, allHelpers: false, bossWeak: false, speed: 1, allStages: false };
 const CH = () => SAVE.data.cheat;
@@ -2762,7 +2789,8 @@ function updatePlayer() {
   if (P.belly > 0) P.belly = Math.max(0, P.belly - GDT * 0.015);
   if (W.cut) { IN.dragX = IN.dragY = 0; P.tilt *= 0.9; return; }
   let [mx, my] = AUTOPLAY ? autopilot() : inputMove();
-  const moving = Math.abs(mx) + Math.abs(my) > 0.1 || inputHeld();
+  /* B-01: タッチのドラッグ移動（IN.dragX/dragY に溜まった移動量）も「操作あり」に数える */
+  const moving = Math.abs(mx) + Math.abs(my) > 0.1 || inputHeld() || Math.abs(IN.dragX) + Math.abs(IN.dragY) > 0.5;
   P.idleT = moving ? 0 : (P.idleT || 0) + GDT;
   P.flapT = (P.flapT || 0) + GDT * (1 + P.speedLv * 0.22 + (moving ? 0.35 : 0) - (P.idleT > 7 ? 0.55 : 0));
   const sp = pSpeed(P);
@@ -2787,6 +2815,13 @@ function updatePlayer() {
     SE.chargeStop(); P.charge = 0; P.hold = 0;
   }
   if (auto && !held) { P.autoT -= GDT; if (P.autoT <= 0) { fireAll(); P.autoT = CONFIG.shot.auto; } }
+  /* K-06 おたすけマンボ: 大泡を自動で溜めて撃つ（移動はドラッグだけ、ショットは自動連射のまま） */
+  if (SET().otasuke && !held && !W.cut) {
+    P.otaT = (P.otaT || 0) + GDT;
+    const cyc = P.otaT % 2.8;
+    if (cyc < CONFIG.charge.time) { if (P.charge === 0) SE.chargeStart(); P.charge = Math.min(1, cyc / CONFIG.charge.time); SE.chargeSet(P.charge); }
+    else if (P.charge >= 1) { fireBig(); SE.chargeStop(); P.charge = 0; }
+  } else if (P.otaT) { P.otaT = 0; if (!held && P.charge > 0 && SET().otasuke) { SE.chargeStop(); P.charge = 0; } }
   if (IN.helperEdge) callHelper();
 }
 function respawn() {
@@ -2811,6 +2846,7 @@ function killPlayer(cause = '?') {
   SE.die(); vibrate(220); shake(10); burst(P.x, P.y, 26, 'rgba(255,255,255,0.95)', 4);
   W.fx.push({ k: 'die', x: P.x, y: P.y, t: 0, form: pForm() });
   const before = P.lv;
+  /* キッズの約束（R-05）: DIFFS.kids.powerLoss は 0 なので、キッズではここでパワーは下がらない */
   P.lv = Math.max(0, P.lv - (G.D.powerLoss ?? 2)); applyLevel(P); P.shield = 0;
   if (before > P.lv) W.pops.push({ txt: `パワー Lv${before}→${P.lv}`, x: P.x, y: P.y - 50, t: 0, col: '#ff9a9a', size: 20 });
 }
@@ -2944,7 +2980,7 @@ const ENEMY = {
   },
   aji: {
     hp: 1, r: 15, pts: 150, cap: true, draw: (c, e) => ART.aji(c, W.t),
-    update(e) { if (!e.dash) { e.x -= 2.2; e.y += clamp((W.P.y - e.y) * 0.04, -2.2, 2.2); if (e.x < 720) e.dash = true; } else e.x -= 6.8; },
+    update(e) { if (!e.dash) { e.x -= 2.2; e.y += clamp((W.P.y - e.y) * 0.04, -2.2, 2.2); if (e.x < 720) e.dash = true; } else e.x -= 6.8 * dBody(); },
   },
   clione: {
     hp: 2, r: 14, pts: 200, cap: true, draw: (c, e) => ART.clione(c, W.t + e.ph, { open: e.open }),
@@ -2966,8 +3002,8 @@ const ENEMY = {
     update(e) {
       e.st = e.st || 'in';
       if (e.st === 'in') { e.x -= 3.2; if (e.x < e.stopX) { e.st = 'glow'; e.gt = 0; e.ty = W.P.y; } }
-      else if (e.st === 'glow') { e.gt += GDT; e.y += (e.ty - e.y) * 0.08; if (e.gt > 0.9) e.st = 'dash'; }
-      else e.x -= 10;
+      else if (e.st === 'glow') { e.gt += GDT; e.y += (e.ty - e.y) * 0.08; if (e.gt > 0.9 * dWarn()) e.st = 'dash'; }
+      else e.x -= 10 * dBody();
     },
   },
   iceblock: {
@@ -2986,19 +3022,19 @@ const ENEMY = {
   fallice: {
     hp: 2, r: 14, pts: 100, cap: false, draw: (c, e) => ART.iceChunk(c, W.t + e.ph, { r: 15 }),
     update(e) {
-      e.vy += 0.18; e.x += e.vx; e.y += e.vy;
+      e.vy += 0.18 * dBody(); e.x += e.vx; e.y += e.vy;
       if (e.y > terr(W.scroll + e.x).bot - 14) { burst(e.x, e.y, 8, 'rgba(220,245,255,0.95)'); fan(e.x, e.y - 6, 3, 1.2, 3, 'ice', 6, -Math.PI / 2); SE.tink(); e.dead = true; }
     },
   },
   chick: {
     hp: 2, r: 12, pts: 150, cap: true, draw: (c, e) => ART.chick(c, W.t + e.ph),
-    update(e) { const a = Math.atan2(W.P.y - e.y, W.P.x - e.x); e.vx = (e.vx ?? -2) * 0.96 + Math.cos(a) * 0.12; e.vy = (e.vy ?? 0) * 0.96 + Math.sin(a) * 0.12; e.x += e.vx; e.y += e.vy; },
+    update(e) { const a = Math.atan2(W.P.y - e.y, W.P.x - e.x); e.vx = (e.vx ?? -2) * 0.96 + Math.cos(a) * 0.12 * dBody(); e.vy = (e.vy ?? 0) * 0.96 + Math.sin(a) * 0.12 * dBody(); e.x += e.vx; e.y += e.vy; },
   },
 };
 function spawnEnemy(type, x, y, extra = {}) {
   const d = ENEMY[type];
   const e = Object.assign({ type, x, y, hp: Math.ceil(d.hp * (type === 'iceblock' ? 1 : 1)), r: d.r, t: 0, ph: Math.random() * 6, flash: 0, attached: !!d.attached }, extra);
-  W.enemies.push(e); W.spawned++; return e;
+  W.enemies.push(e); W.spawned++; seeZukan(type); return e;
 }
 function hitEnemyAt(e, dmg, x, y) {
   const d = ENEMY[e.type];
@@ -3037,8 +3073,8 @@ function updateEnemies() {
 function spawnItem(type, x, y) { W.items.push({ type, x: clamp(x, 20, GW + 40), y: clamp(y, 60, GH - 60), t: 0 }); }
 function collectItem(it) {
   const P = W.P;
-  if (it.type === 'krill' || it.type === 'shrimp') { SE.item(); levelUp(it.x, it.y); if (it.type === 'shrimp') addScore(800);
-    const P = W.P; P.eatCombo = (P.eatT > 0 ? P.eatCombo : 0) + 1; P.eatT = 3; P.belly = Math.min(1, (P.belly || 0) + 0.25);
+  if (it.type === 'krill' || it.type === 'shrimp') { const P = W.P; P.eatCombo = (P.eatT > 0 ? P.eatCombo : 0) + 1; P.eatT = 3; SE.item(P.eatCombo); levelUp(it.x, it.y); if (it.type === 'shrimp') addScore(800);
+    P.belly = Math.min(1, (P.belly || 0) + 0.25);
     if (P.moodT <= 0 || P.mood === 'sparkle') { P.mood = 'happy'; P.moodT = Math.max(P.moodT, 0.7); }
     if (P.eatCombo === 3) popText('おいしい！', P.x, P.y - 58, '#ffb7d5', 18);
     else if (P.eatCombo === 6) popText('もぐもぐ コンボ！', P.x, P.y - 58, '#ffb7d5', 20);
@@ -3194,8 +3230,8 @@ const MID_DEF = {
         z.atk -= GDT; if (z.atk <= 0) { z.m = 'tele'; z.mT = 0; }
       } else if (z.m === 'tele') {
         z.mT += GDT; z.open += (1 - z.open) * 0.2; z.y += (P.y - z.y) * 0.06;
-        if (z.mT > 0.7) { z.m = 'lunge'; SE.splash(); }
-      } else if (z.m === 'lunge') { z.x -= 9.5; if (z.x < 230) z.m = 'back'; }
+        if (z.mT > 0.7 * dWarn()) { z.m = 'lunge'; SE.splash(); }
+      } else if (z.m === 'lunge') { z.x -= 9.5 * dBody(); if (z.x < 230) z.m = 'back'; }
       else if (z.m === 'back') { z.open *= 0.9; z.x += 4.5; if (z.x > 690) { z.m = 'idle'; z.atk = 2.4; } }
     },
     draw(c, z) { ART.hyouazarashi(c, W.t, { open: z.open }); },
@@ -3213,7 +3249,7 @@ const MID_DEF = {
         z.atk -= GDT; if (z.atk <= 0) { z.m = (z.cnt++ % 2) ? 'spread' : 'tele'; z.mT = 0; z.shots = 0; }
       } else if (z.m === 'tele') {
         z.mT += GDT; z.rot = Math.sin(z.mT * 40) * 0.05 - 0.15;
-        if (z.mT > 0.6) {
+        if (z.mT > 0.6 * dWarn()) {
           SE.slam(); shake(10);
           const tr = terr(W.scroll + P.x);
           for (let i = 0; i < 4; i++) spawnEnemy('fallice', clamp(P.x + rnd(-60, 200), 60, GW - 40), tr.top + 12, { vx: 0, vy: 0.5 + i * 0.3, ph: i });
@@ -3257,12 +3293,12 @@ const BOSS_DEF = {
           }
           break;
         }
-        case 'tele': z.mT += GDT; z.y += (P.y - z.y) * 0.05; if (z.mT > 0.8) { z.m = 'slide'; z.slide = true; z.slideY = P.y; SE.splash(); } break;
-        case 'slide': z.x -= 10.5; z.y += (z.slideY - z.y) * 0.08; if (z.x < -170) { z.x = GW + 170; z.y = rnd(150, GH - 150); z.m = 'return'; z.slide = false; } break;
+        case 'tele': z.mT += GDT; z.y += (P.y - z.y) * 0.05; if (z.mT > 1.1 * dWarn()) { z.m = 'slide'; z.slide = true; z.slideY = P.y; SE.splash(); } break;
+        case 'slide': z.x -= 10.5 * dBody(); z.y += (z.slideY - z.y) * 0.08; if (z.x < -170) { z.x = GW + 170; z.y = rnd(150, GH - 150); z.m = 'return'; z.slide = false; } break;
         case 'return': z.x += (760 - z.x) * 0.05; if (Math.abs(z.x - 760) < 10) { z.m = 'idle'; z.atk = 2.2; } break;
         case 'chicks':
           z.mT += GDT; z.flap = true;
-          if (z.mT > 0.3 && !z.spawned) { z.spawned = true; const n = z.phase >= 2 ? 5 : 3; for (let i = 0; i < n; i++) spawnEnemy('chick', z.x - 30, z.y + 10, { vx: -3 - rnd(0, 1.5), vy: rnd(-2.5, 2.5) }); }
+          if (z.mT > 0.3 && !z.spawned) { z.spawned = true; const n = z.phase >= 2 ? 5 : (z.chickSum ? 3 : 2); z.chickSum = 1; for (let i = 0; i < n; i++) spawnEnemy('chick', z.x - 30, z.y + 10, { vx: -3 - rnd(0, 1.5), vy: rnd(-2.5, 2.5) }); }
           if (z.mT > 1.1) { z.m = 'idle'; z.atk = 3; z.spawned = false; z.flap = false; }
           break;
         case 'jump': z.mT += GDT; z.y += (110 - z.y) * 0.08; z.x += (620 - z.x) * 0.04; if (z.mT > 0.9) { z.m = 'dive'; z.vy = 2; } break;
@@ -3306,8 +3342,8 @@ const BOSS_DEF = {
           z.atk -= GDT;
           if (z.atk <= 0) { const seq = z.phase === 0 ? ['tele'] : z.phase === 1 ? ['tele', 'climb'] : ['climb', 'tele', 'tele']; z.m = seq[z.cnt++ % seq.length]; z.mT = 0; }
           break;
-        case 'tele': z.mT += GDT; z.y += (P.y - z.y) * 0.05; if (z.mT > 0.65) { z.m = 'charge'; SE.splash(); } break;
-        case 'charge': z.x -= 9.5; if (z.x < -230) { z.x = GW + 230; z.y = rnd(230, 420); z.m = 'return'; } break;
+        case 'tele': z.mT += GDT; z.y += (P.y - z.y) * 0.05; if (z.mT > 0.65 * dWarn()) { z.m = 'charge'; SE.splash(); } break;
+        case 'charge': z.x -= 9.5 * dBody(); if (z.x < -230) { z.x = GW + 230; z.y = rnd(230, 420); z.m = 'return'; } break;
         case 'return': z.x += (700 - z.x) * 0.05; if (Math.abs(z.x - 700) < 10) { z.m = 'idle'; z.atk = 2.2; } break;
         case 'climb':
           z.mT += GDT; z.x += (z.floeX - z.x) * 0.06; z.y += (z.y0 - z.y) * 0.07; z.rot += (0 - z.rot) * 0.1;
@@ -3334,19 +3370,20 @@ const BOSS_DEF = {
 function spawnMid(kind) {
   const d = MID_DEF[kind], hp = Math.round(CONFIG.midHp[kind] * G.D.hp * (CH().bossWeak ? 0.25 : 1));
   W.mid = { kind, def: d, isMid: true, s: d.s, hp, maxHp: hp, t: 0, stT: 0, st: 'enter', timer: CONFIG.midTime, phase: 0, flash: 0, rot: 0, brain: true };
-  d.init(W.mid); W.stop = true;
+  d.init(W.mid); W.stop = true; seeZukan(kind);
 }
 function spawnBoss(kind) {
   const d = BOSS_DEF[kind], hp = Math.round(CONFIG.bossHp[kind] * G.D.hp * (CH().bossWeak ? 0.25 : 1));
   W.boss = { kind, def: d, isMid: false, s: d.s, hp, maxHp: hp, t: 0, stT: 0, st: 'enter', timer: CONFIG.bossTime, phase: 0, flash: 0, rot: 0, brain: true };
-  d.init(W.boss); MUSIC.play(d.music || 'boss');
+  d.init(W.boss); MUSIC.play(d.music || 'boss'); seeZukan(kind);
 }
 function updateBossObj(z) {
   if (!z) return;
   z.t += GDT; z.stT += GDT; if (z.flash) z.flash--;
   const d = z.def;
   if (z.st === 'defeat') {
-    if (Math.random() < 0.4) { const bb = bossBoxes(z), b = bb[Math.floor(Math.random() * bb.length)]; burst(b.x + rnd(-20, 20), b.y + rnd(-20, 20), 8, 'rgba(255,255,255,0.95)', 4); }
+    /* B-08: 組み上がり途中の星座ラッシュ等、当たり判定が空のときは爆発位置を参照しない */
+    if (Math.random() < 0.4) { const bb = bossBoxes(z); if (bb.length) { const b = bb[Math.floor(Math.random() * bb.length)]; burst(b.x + rnd(-20, 20), b.y + rnd(-20, 20), 8, 'rgba(255,255,255,0.95)', 4); } }
     if (z.stT > (z.isMid ? 0.9 : 1.6)) {
       if (z.isMid) { burst(z.x, z.y, 30, 'rgba(255,255,255,0.95)', 5); finishBoss(z); return; }
       z.st = 'freed'; z.stT = 0; z.brain = false; burst(z.x, z.y - 40, 40, 'rgba(255,255,255,0.95)', 6); SE.capture();
@@ -3390,7 +3427,7 @@ const STAGE_EVENTS = [];
   ev(1250, 'iwashi', { y: 270, n: 6, red: true });
   ev(1300, 'guide', { text: '赤いイワシの編隊を全滅させるとオキアミが出る', first: true });
   ev(1700, 'aji', { n: 3 });
-  ev(2050, 'guide', { text: 'オキアミやエビを食べるたびに自動でパワーアップ！ ミスすると少し下がる', first: true });
+  ev(2050, 'guide', { text: 'オキアミやエビを食べるたびに自動でパワーアップ！ ミスすると少し下がる', textKids: 'オキアミやエビを食べるたびに自動でパワーアップ！ キッズは ミスしても パワーは そのまま', first: true });
   ev(2150, 'icicles', { n: 4, gap: 90 });
   ev(2500, 'iwashi', { y: 200, n: 6, red: true });
   ev(2800, 'clione', { ys: [230, 340] });
@@ -3480,7 +3517,7 @@ function runEvents() {
 function execEvent(e) {
   const X = GW + 40;
   switch (e.type) {
-    case 'guide': if (!e.first || !SAVE.data.guided) W.guide = { text: e.text, t: 0 }; break;
+    case 'guide': if (!e.first || !SAVE.data.guided) W.guide = { text: (G.D && G.D.kids && e.textKids) ? e.textKids : e.text, t: 0 }; break;
     case 'iwashi': {
       const g = { left: e.n, red: !!e.red };
       for (let i = 0; i < e.n; i++) spawnEnemy('iwashi', X + i * 34, e.y, { y0: e.y, ph: i * 0.45, red: !!e.red, g, amp: e.amp ?? 50 });
@@ -3754,8 +3791,8 @@ Object.assign(ENEMY, {
         const n = Math.hypot(ux, uy); e.dx = ux / n; e.dy = uy / n;
       }
       if (e.st === 'hide') { e.ext *= 0.8; if (e.cd <= 0 && P.alive && Math.abs(P.x - e.hx) < 250 && e.hx < GW - 30 && e.hx > 30) { e.st = 'peek'; e.pt = 0; } }
-      else if (e.st === 'peek') { e.pt += GDT; if (e.pt > 0.5) { e.st = 'bite'; e.pt = 0; SE.bite(); } }
-      else if (e.st === 'bite') { e.pt += GDT; e.ext = Math.min(1, e.ext + 0.15); e.open += (1 - e.open) * 0.3; if (e.pt > 0.5) e.st = 'back'; }
+      else if (e.st === 'peek') { e.pt += GDT; if (e.pt > 0.5 * dWarn()) { e.st = 'bite'; e.pt = 0; SE.bite(); } }
+      else if (e.st === 'bite') { e.pt += GDT; e.ext = Math.min(1, e.ext + 0.15 * dBody()); e.open += (1 - e.open) * 0.3; if (e.pt > 0.5) e.st = 'back'; }
       else { e.ext = Math.max(0, e.ext - 0.045); e.open *= 0.85; if (e.ext <= 0) { e.st = 'hide'; e.cd = 1.7; } }
       e.x = e.hx + e.dx * 118 * e.ext; e.y = e.hy + e.dy * 118 * e.ext;
       e.intang = e.ext < 0.3;
@@ -3775,7 +3812,7 @@ Object.assign(ENEMY, {
       e.x -= 1.1; e.y += ((e.y0 + Math.sin(e.t * 1.2 + e.ph) * 28) - e.y) * 0.05; e.cd = (e.cd ?? 0) - GDT;
       if (e.st === 'open') {
         e.lt += GDT; e.open += (0.75 - e.open) * 0.2;
-        if (e.lt > 0.5) { const a = aimP(e.x, e.y); e.vx = Math.cos(a) * 6.2; e.vy = Math.sin(a) * 6.2; e.st = 'lunge'; e.lt = 0; SE.bite(); }
+        if (e.lt > 0.5 * dWarn()) { const a = aimP(e.x, e.y); e.vx = Math.cos(a) * 6.2 * dBody(); e.vy = Math.sin(a) * 6.2 * dBody(); e.st = 'lunge'; e.lt = 0; SE.bite(); }
       } else {
         e.open *= 0.9;
         if (e.cd <= 0 && P.alive && dst(e.x, e.y, P.x, P.y) < 185 && e.x > P.x + 20) { e.st = 'open'; e.lt = 0; }
@@ -3813,7 +3850,7 @@ Object.assign(ENEMY, {
     },
     update(e) {
       if (e.st === 'warn') { e.wt -= GDT; if (e.wt <= 0) { e.st = 'dash'; e.intang = false; SE.dash(); } }
-      else e.x -= 15.5;
+      else e.x -= 15.5 * dBody();
     },
     hits(e) { return [{ x: e.x - 18, y: e.y, r: 14 }, { x: e.x + 16, y: e.y, r: 12 }]; },
   },
@@ -3826,7 +3863,7 @@ Object.assign(ENEMY, {
         e.at += GDT; const a = Math.atan2(W.P.y - e.y, W.P.x - e.x);
         let ra = a - Math.PI; while (ra < -Math.PI) ra += TAU; while (ra > Math.PI) ra -= TAU;
         e.ang += (clamp(ra, -0.75, 0.75) - e.ang) * 0.12;
-        if (e.at > 0.85) { e.st = 'dash'; e.vx = -Math.cos(e.ang) * 11.5; e.vy = -Math.sin(e.ang) * 11.5; SE.dash(); }
+        if (e.at > 0.85 * dWarn()) { e.st = 'dash'; e.vx = -Math.cos(e.ang) * 11.5 * dBody(); e.vy = -Math.sin(e.ang) * 11.5 * dBody(); SE.dash(); }
       } else { e.x += e.vx; e.y += e.vy; }
     },
     hits(e) { const c = Math.cos(e.ang || 0), s = Math.sin(e.ang || 0); return [{ x: e.x, y: e.y, r: 17 }, { x: e.x - 36 * c, y: e.y - 36 * s, r: 9 }, { x: e.x - 64 * c, y: e.y - 64 * s, r: 6 }]; },
@@ -3845,10 +3882,10 @@ Object.assign(ENEMY, {
     update(e) {
       const P = W.P;
       if (e.st === 'warn') { e.x = 14; e.y += ((P.y + e.oy) - e.y) * 0.08; e.wt -= GDT; if (e.wt <= 0) { e.st = 'pass'; e.x = -90; e.face = 1; e.intang = false; SE.dash(); } }
-      else if (e.st === 'pass') { e.x += 5.4; e.y += ((P.y + e.oy) - e.y) * 0.035; if (e.x > 760) { e.st = 'turn'; e.tt = 0; } }
+      else if (e.st === 'pass') { e.x += 5.4 * dBody(); e.y += ((P.y + e.oy) - e.y) * 0.035; if (e.x > 760) { e.st = 'turn'; e.tt = 0; } }
       else if (e.st === 'turn') { e.tt += GDT; if (e.tt > 0.45) { e.st = 'aim'; e.face = -1; e.tt = 0; } }
-      else if (e.st === 'aim') { e.tt += GDT; e.y += (P.y - e.y) * 0.06; e.x += 0.4; if (e.tt > 0.55) { e.st = 'bite'; SE.bite(); } }
-      else { e.x -= 9.5; e.y += clamp((P.y - e.y) * 0.02, -1.4, 1.4); }
+      else if (e.st === 'aim') { e.tt += GDT; e.y += (P.y - e.y) * 0.06; e.x += 0.4; if (e.tt > 0.55 * dWarn()) { e.st = 'bite'; SE.bite(); } }
+      else { e.x -= 9.5 * dBody(); e.y += clamp((P.y - e.y) * 0.02, -1.4, 1.4); }
     },
     hits(e) { const f = e.face > 0 ? -1 : 1; return [{ x: e.x - 34 * f, y: e.y + 2, r: 15 }, { x: e.x, y: e.y, r: 20 }, { x: e.x + 32 * f, y: e.y, r: 13 }]; },
   },
@@ -3901,7 +3938,7 @@ Object.assign(EVENT_EXT, {
   utsubo(e, X) { (e.xs || [0]).forEach(dx => spawnEnemy('utsubo', X + dx, 0, { hx: X + dx, hy: 0, ceil: !!e.ceil, ly: e.ly, st: 'hide', ext: 0, open: 0, dx: -0.6, dy: e.ceil ? 0.8 : -0.8, intang: true })); },
   anko(e, X) { e.ys.forEach((y, i) => spawnEnemy('anko', X + i * 90, y, { y0: y })); },
   kame(e, X) { e.ys.forEach((y, i) => spawnEnemy('kame', X + i * 130, y, { y0: y, st: 'in' })); },
-  maguro(e) { e.ys.forEach((y, i) => spawnEnemy('maguro', GW + 80, y, { st: 'warn', wt: (G.D.bullet < 1 ? 1.25 : 0.95) + i * 0.35, intang: true })); },
+  maguro(e) { e.ys.forEach((y, i) => spawnEnemy('maguro', GW + 80, y, { st: 'warn', wt: ((G.D.bullet < 1 ? 1.25 : 0.95) + i * 0.35) * dWarn(), intang: true })); },
   kajiki(e, X) { e.ys.forEach((y, i) => spawnEnemy('kajiki', X + i * 60, y, { st: 'in', stopX: 790 - i * 70, ang: 0 })); },
   same(e) { spawnEnemy('same', 14, e.y, { st: 'warn', wt: 1.2, oy: e.y < 300 ? -95 : 95, intang: true, face: 1 }); },
   tobiuo(e) { for (let i = 0; i < e.n; i++) spawnEnemy('tobiuo', 600 + rnd(0, 300), 0, { st: 'wait', wait: i * 0.55, intang: true, vx: -3, vy: 0 }); },
@@ -4440,6 +4477,22 @@ Object.assign(SONGS, {
   },
 });
 
+/* S-01 (v0.5.0): STAGE 3〜5 の曲にBメロ4小節を追加（8小節ループ） */
+SONGS.stage3.drums.push('k . . h . . s . k . h . . . s .', 'k . . h . . s . k . h . . . s .', 'k . . h . . s . k . h . . . s .', 'k . . h . . s . k k h . s . s s');
+SONGS.stage3.bass.push('C2 - - . C2 . D2 . C2 - - . G1 . B1 .', 'F2 - - . F2 . E2 . D2 - - . C2 . B1 .', 'A1 - - . A1 . C2 . A1 - - . E2 . D2 .', 'E2 - - . E2 . F2 . G#2 - - . B2 . D3 .');
+SONGS.stage3.arp.push('C5 E5 G5 C6 G5 E5 C5 E5 C5 E5 G5 C6 G5 E5 C5 E5', 'F4 A4 C5 F5 C5 A4 F4 A4 F4 A4 C5 F5 C5 A4 F4 A4', 'A4 C5 E5 A5 E5 C5 A4 C5 A4 C5 E5 A5 E5 C5 A4 C5', 'E4 G#4 B4 E5 B4 G#4 E4 G#4 E4 G#4 B4 E5 B4 G#4 E4 G#4');
+SONGS.stage3.lead.push('G5 - - - E5 - C5 - D5 - E5 - G5 - E5 -', 'A5 - - - F5 - D5 - C5 - D5 - F5 - A5 -', 'C6 - - - B5 - A5 - G#5 - A5 - B5 - C6 -', 'B5 - - - - - E6 - D6 - B5 - - - - -');
+SONGS.stage3.pad.push('C3+E3+G3 - - - - - - - - - - - - - - -', 'F3+A3+C4 - - - - - - - - - - - - - - -', 'A2+C3+E3 - - - - - - - - - - - - - - -', 'E3+G#3+B3 - - - - - - - - - - - - - - -');
+SONGS.stage4.drums.push('k . . . s . s s k . . . s . . .', 'k . . . s . s s k . k . s . . .', 'k . . . s . s s k . . . s . . .', 'k . k . s . s s k . k . s s s s');
+SONGS.stage4.bass.push('F2 . . . C2 . . . F2 . . . C2 . F2 .', 'C2 . . . G1 . . . C2 . . . G1 . C2 .', 'Bb1 . . . F2 . . . G1 . . . D2 . G2 .', 'A1 . . . E2 . . . A1 . C#2 . E2 . A2 .');
+SONGS.stage4.arp.push('F4 A4 C5 A4 F4 A4 C5 A4 F4 A4 C5 A4 F4 A4 C5 A4', 'C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4', 'Bb3 D4 F4 D4 Bb3 D4 F4 D4 G3 Bb3 D4 Bb3 G3 Bb3 D4 Bb3', 'A3 C#4 E4 C#4 A3 C#4 E4 C#4 A3 C#4 E4 C#4 A3 C#4 E4 G4');
+SONGS.stage4.lead.push('F5 - - C5 F5 - G5 - A5 - - G5 F5 - E5 -', 'E5 - - G4 C5 - D5 - E5 - - D5 C5 - B4 -', 'D5 - - F4 Bb4 - C5 - D5 - - C5 Bb4 - A4 -', 'A5 - - - G5 - F5 - E5 - - - - - - -');
+SONGS.stage4.pad.push('F3+A3+C4 - - - - - - - - - - - - - - -', 'C3+E3+G3 - - - - - - - - - - - - - - -', 'Bb2+D3+F3 - - - - - - - G2+Bb2+D3 - - - - - - -', 'A2+C#3+E3 - - - - - - - - - - - - - - -');
+SONGS.stage5.drums.push('k . h . s . h k k . h . s . h .', 'k . h . s . h k k . h . s . h .', 'k . h . s . h k k . h . s . h .', 'k . h k s . h k k k s . s s s s');
+SONGS.stage5.bass.push('G2 G2 G3 G2 G2 G2 G3 G2 G2 G2 G3 G2 A2 A2 A3 A2', 'D2 D2 D3 D2 D2 D2 D3 D2 D2 D2 D3 D2 E2 E2 E3 E2', 'C2 C2 C3 C2 C2 C2 C3 C2 D2 D2 D3 D2 E2 E2 E3 E2', 'B1 B1 B2 B1 B1 B1 B2 B1 D#2 D#2 F#2 F#2 B2 B2 B2 B2');
+SONGS.stage5.arp.push('G5 D5 B4 D5 G5 D5 B4 D5 G5 D5 B4 D5 A5 E5 C5 E5', 'D5 A4 F#4 A4 D5 A4 F#4 A4 D5 A4 F#4 A4 E5 B4 G4 B4', 'C5 G4 E4 G4 C5 G4 E4 G4 D5 A4 F#4 A4 E5 B4 G4 B4', 'B4 F#4 D#4 F#4 B4 F#4 D#4 F#4 B4 F#4 D#4 F#4 B4 F#4 D#4 F#4');
+SONGS.stage5.lead.push('D6 - - - - - C6 B5 A5 - - - G5 - F#5 -', 'A5 - - - - - D6 - C6 - B5 - A5 - - -', 'G5 - - - B5 - D6 - - - C6 - B5 - A5 -', 'B5 - - - - - - - D#6 - - - B5 - - -');
+SONGS.stage5.pad.push('G3+B3+D4 - - - - - - - - - - - A3+C4+E4 - - -', 'D3+F#3+A3 - - - - - - - - - - - E3+G3+B3 - - -', 'C3+E3+G3 - - - D3+F#3+A3 - - - E3+G3+B3 - - - - - - -', 'B2+D#3+F#3 - - - - - - - - - - - - - - -');
 /* ---------------- terrain ---------------- */
 TERRAIN[2] = [[0, 30, 478], [1600, 30, 488], [2400, 30, 462], [3200, 30, 496], [4200, 30, 470], [5200, 30, 500], [6200, 30, 505], [7200, 30, 505],
   [7700, 92, 470], [8400, 128, 452], [9200, 148, 470], [10000, 112, 440], [10800, 140, 470], [11600, 104, 452], [12400, 128, 470], [13200, 70, 494], [30000, 70, 494]];
@@ -5020,7 +5073,7 @@ Object.assign(ENEMY, {
       if (e.life > 15) { e.x -= 1.6; return; }
       e.x += (e.stopX - e.x) * 0.03; e.y = e.y0 + Math.sin(e.t * 0.8) * 30;
       e.ft = (e.ft ?? 2) - GDT; e.lt = (e.lt ?? 3.2) - GDT;
-      if (e.st === 'tele') { e.tt += GDT; if (e.tt > 0.8) { e.st = 'idle'; addLineBeam(e.x - 58, e.y, '255,90,90', 16); SE.laser(); } return; }
+      if (e.st === 'tele') { e.tt += GDT; if (e.tt > 0.8 * dWarn()) { e.st = 'idle'; addLineBeam(e.x - 58, e.y, '255,90,90', 16); SE.laser(); } return; }
       if (e.lt <= 0 && e.x < GW - 40) { e.st = 'tele'; e.tt = 0; e.lt = 3.4 / G.D.fire; }
       if (e.ft <= 0 && e.x < GW - 40) { e.ft = 2.6 / G.D.fire; spawnEnemy('fighter', e.x + 30, e.y + (Math.random() < 0.5 ? -26 : 26), { home: true, minion: true }); }
     },
@@ -5148,12 +5201,12 @@ const setTimeout0 = (sec, fn) => addObj({ k: 'timer', upd(o) { if (o.t >= sec) {
 Object.assign(EVENT_EXT, {
   fighters(e, X) { const g = { left: e.n, red: !!e.red }; for (let i = 0; i < e.n; i++) spawnEnemy('fighter', X + i * 40, e.y, { y0: e.y, ph: i * 0.5, g, amp: e.amp ?? 50, red: !!e.red }); },
   ufo3(e, X) { for (let i = 0; i < 3; i++) spawnEnemy('ufo', X + i * 70, e.y, { y0: e.y, ph0: i * 0.18, tractor: !!e.tractor && i === 1 }); },
-  rocket(e) { e.xs.forEach((x, i) => spawnEnemy('rocketE', x, GH + 40, { st: 'warn', wt: 0.75 + i * 0.35, intang: true })); },
+  rocket(e) { e.xs.forEach((x, i) => spawnEnemy('rocketE', x, GH + 40, { st: 'warn', wt: (0.75 + i * 0.35) * dWarn(), intang: true })); },
   ship(e, X) { spawnEnemy('ship', X + 60, e.y, { y0: e.y, stopX: e.stopX || 770 }); },
   astro(e, X) { (e.ds || [0]).forEach((d, i) => spawnEnemy('astro', X, 200, { ax: X + 140 + d, ay: 30, L: 230 + i * 40 })); },
   sat(e, X) { e.ys.forEach((y, i) => spawnEnemy('sat', X + i * 90, y, { y0: y })); },
   meteor(e, X) { e.ys.forEach((y, i) => spawnEnemy('meteor', X + i * 120, y, { sz: e.sz || 3, r: e.sz === 2 ? 17 : 28, hp: e.sz === 2 ? 2 : 4, vx: -1.5, vy: (i % 2 ? 0.6 : -0.6), seed: 3 + i, spin: 0.6, drop: e.drop })); },
-  shower(e) { for (let i = 0; i < e.n; i++) { const x = 260 + ((i * 197) % 700); spawnEnemy('meteorF', x, -30, { st: 'warn', wt: 0.6 + i * 0.32, intang: true, vx: -5, vy: 6, seed: i + 2 }); } SE.alarm(); },
+  shower(e) { for (let i = 0; i < e.n; i++) { const x = 260 + ((i * 197) % 700); spawnEnemy('meteorF', x, -30, { st: 'warn', wt: (0.6 + i * 0.32) * dWarn(), intang: true, vx: -5 * dBody(), vy: 6 * dBody(), seed: i + 2 }); } SE.alarm(); },
   usagi(e, X) { e.xs.forEach((dx, i) => spawnEnemy('usagi', X - 120 + dx, 450, { st: 'hide', wt: 0.3 + i * 0.4, intang: true })); },
   const(e, X) { const C0 = CONSTELLATIONS[e.kind]; spawnEnemy('const', X + 140, e.y, { kind: e.kind, k: 2.6, y0: e.y, stopX: e.stopX || 700, bt: 0, alive: C0.nodes.map(() => true), nhp: C0.nodes.map(() => 3), intang: true, drop: 'krill' }); },
   futago(e, X) { const C0 = CONSTELLATIONS.futago; [false, true].forEach(m => spawnEnemy('const', X + 140, m ? GH - e.y : e.y, { kind: 'futago', k: 2.4, y0: m ? GH - e.y : e.y, stopX: 720, bt: 0, mirror: m, alive: C0.nodes.map(() => true), nhp: C0.nodes.map(() => 3), intang: true, drop: m ? 'krill' : null })); },
@@ -5218,8 +5271,8 @@ Object.assign(MID_DEF, {
           if (z.k < 2 && z.mT > 0.4 + z.k * 0.6) { z.k++; for (let i = 0; i < 4; i++) gravShot(z.x + 60, z.y, rnd(-3.2, -0.6), rnd(-3, 1), 'debris', 9, 0.09); SE.crack(); }
           if (z.mT > 1.8) { z.m = 'idle'; z.atk = 1.6; }
           break;
-        case 'tele': z.mT += GDT; z.y += (P.y - z.y) * 0.06; if (z.mT > 0.9) { z.m = 'dash'; SE.launch(); } break;
-        case 'dash': z.x -= 11; if (z.x < -260) { z.x = GW + 260; z.y = rnd(160, 380); z.m = 'back'; } break;
+        case 'tele': z.mT += GDT; z.y += (P.y - z.y) * 0.06; if (z.mT > 0.9 * dWarn()) { z.m = 'dash'; SE.launch(); } break;
+        case 'dash': z.x -= 11 * dBody(); if (z.x < -260) { z.x = GW + 260; z.y = rnd(160, 380); z.m = 'back'; } break;
         case 'back': z.x += (720 - z.x) * 0.05; if (Math.abs(z.x - 720) < 12) { z.m = 'idle'; z.atk = 1.4; } break;
       }
     },
@@ -5243,11 +5296,11 @@ Object.assign(MID_DEF, {
           break;
         case 'atk':
           z.mT += GDT;
-          if (kind === 'emperor') { if (z.mT < 0.8) z.y += (P.y - z.y) * 0.06; else { z.x -= 9; if (z.x < 260) { z.m = 'idle'; z.atk = 2; fan(z.x, z.y, 7, 2.0, 2.8, 'starb', 6); } } }
+          if (kind === 'emperor') { if (z.mT < 0.8) z.y += (P.y - z.y) * 0.06; else { z.x -= 9 * dBody(); if (z.x < 260) { z.m = 'idle'; z.atk = 2; fan(z.x, z.y, 7, 2.0, 2.8, 'starb', 6); } } }
           else if (kind === 'polarbear') { if (!z.k) { z.k = 1; [P.x - 170, P.x, P.x + 170, P.x + 340].filter(x => x > 40 && x < 600).forEach((x, i) => addStarRain(x, i * 0.18)); SE.slam(); } if (z.mT > 2.2) { z.m = 'idle'; z.atk = 1.8; } }
           else if (kind === 'coelacanth') { if (z.mT < 1.2) { z.y += (P.y - z.y) * 0.05; } else if (!z.k) { z.k = 1; addBeam(z.x - 150, z.y); SE.beam(); shake(6); } if (z.mT > 2.6) { z.m = 'idle'; z.atk = 2; } }
           else if (kind === 'whale') { if (z.k < 3 && z.mT > 0.4 + z.k * 0.8) { z.k++; ringWall(z.x - 180, 8); SE.sonar(); } if (z.mT > 3) { z.m = 'idle'; z.atk = 1.8; } }
-          else { if (z.mT < 0.8) z.y += (P.y - z.y) * 0.07; else { z.x -= 12; if (Math.random() < 0.5) burst(z.x + 120, z.y + rnd(-40, 40), 2, 'rgba(255,250,210,0.9)', 2); if (z.x < -250) { z.x = GW + 250; z.y = rnd(170, 380); z.m = 'back'; } } }
+          else { if (z.mT < 0.8) z.y += (P.y - z.y) * 0.07; else { z.x -= 12 * dBody(); if (Math.random() < 0.5) burst(z.x + 120, z.y + rnd(-40, 40), 2, 'rgba(255,250,210,0.9)', 2); if (z.x < -250) { z.x = GW + 250; z.y = rnd(170, 380); z.m = 'back'; } } }
           break;
         case 'back': z.x += (690 - z.x) * 0.05; if (Math.abs(z.x - 690) < 12) { z.m = 'idle'; z.atk = 1.6; } break;
       }
@@ -5498,6 +5551,17 @@ Object.assign(SONGS, {
     pad: ['E3+G3+B3 - - - - - - - F3+A3+C4 - - - - - - -', 'C3+E3+G3 - - - - - - - D3+F3+A3 - - - - - - -', 'A2+C3+E3 - - - Bb2+D3+F3 - - - C3+E3+G3 - - - E3+G3+B3 - - -', 'E3+G3+B3 - - - - - - - B2+D#3+F#3 - - - - - - -'],
   },
 });
+/* S-01 (v0.5.0): STAGE 6・7 の曲にBメロ4小節を追加（8小節ループ） */
+SONGS.stage6.drums.push('k . . h s . . h k . . h s . h h', 'k . . h s . . h k . . h s . h h', 'k . . h s . . h k . . h s . h h', 'k . . h s . . h k . k h s s s s');
+SONGS.stage6.bass.push('C2 . C2 . C3 . C2 . C2 . C2 . C3 . B2 .', 'G1 . G1 . G2 . G1 . G1 . G1 . G2 . F2 .', 'F2 . F2 . F3 . F2 . F2 . F2 . F3 . E3 .', 'E2 . E2 . E3 . E2 . F2 . F2 . F3 . B2 .');
+SONGS.stage6.arp.push('C6 G5 E5 C5 B4 C5 E5 G5 C6 G5 E5 C5 B4 C5 E5 G5', 'G5 D5 B4 G4 A4 B4 D5 G5 G5 D5 B4 G4 A4 B4 D5 G5', 'F5 C5 A4 F4 E4 F4 A4 C5 F5 C5 A4 F4 E4 F4 A4 C5', 'E5 B4 A4 F4 E4 F4 A4 B4 F5 C5 A4 F4 B4 C5 E5 F5');
+SONGS.stage6.lead.push('G5 - A5 - C6 - - - B5 - G5 - E5 - - -', 'D6 - - - B5 - G5 - A5 - - - G5 - - -', 'F5 - - - A5 - C6 - - - B5 - A5 - F5 -', 'E5 - - - - - B5 - C6 - - - E6 - - -');
+SONGS.stage6.pad.push('C3+E3+G3 - - - - - - - - - - - - - - -', 'G2+B2+D3 - - - - - - - - - - - - - - -', 'F3+A3+C4 - - - - - - - - - - - - - - -', 'E3+G#3+B3 - - - - - - - - - - - - - - -');
+SONGS.stage7.drums.push('k . h . s . h . k . h k s . h .', 'k . h . s . h . k . h k s . h .', 'k . h . s . h . k . h k s . h .', 'k . h k s . h k k k s . s s s s');
+SONGS.stage7.bass.push('G1 . G2 . G1 . G2 . G1 . G2 . G1 . F2 .', 'C2 . C3 . C2 . C3 . C2 . C3 . C2 . B2 .', 'F2 . F3 . F2 . F3 . F2 . F3 . F2 . E3 .', 'A1 . A2 . A1 . A2 . A1 . A2 . A1 . C#3 .');
+SONGS.stage7.arp.push('G4 Bb4 D5 G5 D5 Bb4 G4 Bb4 G4 Bb4 D5 G5 D5 Bb4 G4 Bb4', 'C5 E5 G5 C6 G5 E5 C5 E5 C5 E5 G5 C6 G5 E5 C5 E5', 'F4 A4 C5 F5 C5 A4 F4 A4 F4 A4 C5 F5 C5 A4 F4 A4', 'A4 C#5 E5 A5 E5 C#5 A4 C#5 A4 C#5 E5 A5 E5 C#5 A4 C#5');
+SONGS.stage7.lead.push('D6 - - - G6 - - F6 Eb6 - D6 - C6 - Bb5 -', 'C6 - - - E6 - G6 - - - F6 - E6 - C6 -', 'A5 - - - C6 - F6 - A6 - G6 - F6 - E6 -', 'F6 - - - - - - - C#6 - - - A5 - - -');
+SONGS.stage7.pad.push('G2+Bb2+D3 - - - - - - - - - - - - - - -', 'C3+E3+G3 - - - - - - - - - - - - - - -', 'F3+A3+C4 - - - - - - - - - - - - - - -', 'A2+C#3+E3 - - - - - - - - - - - - - - -');
 SONGS.escape = Object.assign({}, SONGS.final, { bpm: 176 });
 SONGS.ending = Object.assign({}, SONGS.title, {
   bpm: 84, full: true, voice: { arp: 'bell', lead: 'bell' },
@@ -5640,7 +5704,8 @@ function showEnding() {
 }
 function endingButtons() {
   END.shown = true;
-  const can2 = (G.loop || 1) < 2 && G.diff !== 'easy';
+  /* キッズの約束（R-05）: キッズと「やさしい」は2周目に入らない */
+  const can2 = (G.loop || 1) < 2 && G.diff !== 'easy' && G.diff !== 'kids';
   UI.show({
     title: (G.loop || 1) >= 2 ? '2周目クリア！' : 'ALL CLEAR!',
     html: `<p>七つの海に平和が戻った！</p><p>スコア <b>${G.score.toLocaleString()}</b></p>${can2 ? '<p class="dim">2周目は敵の弾が速くなり、倒すと弾を撃ち返してくる。パワーと助っ人はそのまま。</p>' : ''}`,
@@ -5706,10 +5771,10 @@ function drawEnding() {
 const APP = { state: 'title', t: 0 };
 let cv, ctx, view = { scale: 1, dpr: 1 };
 const $id = id => document.getElementById(id);
-function txt(s, x, y, size, col = '#fff', align = 'left', alpha = 1, weight = 'bold') {
+function txt(s, x, y, size, col = '#fff', align = 'left', alpha = 1, weight = 'bold', noStroke = false) {
   ctx.save(); ctx.globalAlpha = alpha; ctx.font = `${weight} ${size}px "Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Yu Gothic","Meiryo",system-ui,sans-serif`;
   ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineWidth = Math.max(3, size * 0.2); ctx.strokeStyle = 'rgba(8,22,44,0.9)'; ctx.lineJoin = 'round';
-  ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); ctx.restore();
+  if (!noStroke) ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); ctx.restore();
 }
 /* ---------------- UI (DOM menus) ---------------- */
 const UI = {
@@ -5755,6 +5820,7 @@ function showTitle() {
       { label: 'ステージセレクト', fn: showStageSelect, disabled: SAVE.data.reached < 1 && !CH().allStages, note: SAVE.data.reached < 1 && !CH().allStages ? 'STAGE 1をクリアすると選べる' : '' },
       { label: '設定', fn: () => showSettings(showTitle) },
       { label: 'スタンプカード', fn: showStamps, note: SAVE.data.stamps.length ? `${SAVE.data.stamps.length} / 7 こ あつめた` : 'ステージクリアで たまる' },
+      { label: 'うみの ずかん', fn: () => showZukan(0), note: SAVE.data.zukan.length ? `${SAVE.data.zukan.length} しゅるい はっけん` : 'であつた いきものを みる' },
       { label: 'ハイスコア', fn: showScores },
       { label: '遊び方', fn: showHowto },
       CH().unlocked && { label: 'チートモード', fn: () => showCheat(showTitle, false), cls: 'cheat' },
@@ -5854,10 +5920,16 @@ function showStageSelect() {
     buttons: [...Array.from({ length: LAST_STAGE + 1 }, (_, i) => i).map(i => ({ label: stageLabel(i), fn: () => showDiff(i), disabled: SAVE.data.reached < i && !CH().allStages })), { label: '戻る', fn: showTitle, cls: 'sub' }],
   });
 }
+/* A-01: ショットボタンの大きさ・位置を設定に反映する */
+function applyTouchLayout() {
+  const t = $id('touch'); if (!t) return;
+  t.classList.toggle('small', SET().btnSize === 'small');
+  t.classList.toggle('left', SET().btnSide === 'left');
+}
 function showSettings(back, focus = 0) {
   const S = SET(), pct = v => Math.round(v * 100) + '%', onoff = v => v ? 'ON' : 'OFF';
   const cyc = v => Math.round(((v * 10 + 2) % 12)) / 10;
-  const upd = (k, v, i) => { S[k] = v; SAVE.save(); applySettings(); showSettings(back, i); };
+  const upd = (k, v, i) => { S[k] = v; SAVE.save(); applySettings(); applyTouchLayout(); showSettings(back, i); };
   UI.show({
     title: '設定', back, focus, onFs: () => showSettings(back, UI.idx),
     buttons: [
@@ -5870,6 +5942,9 @@ function showSettings(back, focus = 0) {
       { label: `全画面：${onoff(FS.on())}`, note: FS.can() ? '右上のボタンやFキーでも切りかえられる' : 'この画面では使えない。Chromeなどのブラウザで開くと使える', fn: () => FS.toggle() },
       { label: `スタート時に全画面（スマホ）：${onoff(S.fsAuto)}`, note: 'ゲームを始めると全画面＋横向き固定になる', fn: () => upd('fsAuto', !S.fsAuto, 7) },
       { label: `音声「スピードアップ！」：${onoff(S.voice)}`, fn: () => upd('voice', !S.voice, 8) },
+      { label: `おたすけマンボ：${onoff(S.otasuke)}`, note: 'おおあわを じどうで うつ。ゆび1ぽんの ドラッグだけで あそべる（キッズと いっしょでも OK）', fn: () => upd('otasuke', !S.otasuke, 9) },
+      { label: `ショットボタンの大きさ：${S.btnSize === 'small' ? 'ちいさい' : 'おおきい'}`, note: 'スマホのショットボタンの大きさ', fn: () => upd('btnSize', S.btnSize === 'small' ? 'big' : 'small', 10) },
+      { label: `ショットボタンの位置：${S.btnSide === 'left' ? 'ひだり' : 'みぎ'}`, note: 'スマホのショットボタンを出す側', fn: () => upd('btnSide', S.btnSide === 'left' ? 'right' : 'left', 11) },
       { label: '戻る', fn: back, cls: 'sub' },
     ],
   });
@@ -5881,6 +5956,95 @@ function showStamps() {
     title: 'スタンプカード', back: showTitle,
     html: `<table class="res"><tr>${cells}</tr></table><p>${SAVE.data.stamps.length} / 7 こ あつめた！</p>` + (SAVE.data.stamps.length >= 7 ? '<p class="hi">しょうごう『うみの ゆうしゃ』</p>' : '<p>ステージを クリアすると スタンプが もらえるよ</p>'),
     buttons: [{ label: '戻る', fn: showTitle, cls: 'sub' }],
+  });
+}
+/* ---------------- R-01: 海のずかん ---------------- */
+const ZUKAN_META = {
+  iwashi: ['イワシ', 'むれで 泳ぐ 小さな 魚。赤いのは 編隊の リーダー'],
+  aji: ['アジ', '近づくと 急に スピードアップする'],
+  clione: ['クリオネ', '口を 開けて 小さな 泡を 吐く'],
+  tako: ['タコ', '天井や 床に 張りついて スミを 吐く'],
+  ikkaku: ['イッカク', '光ったら 合図。角を 向けて 突進してくる'],
+  iceblock: ['こおりブロック', '中には アイテムが 隠れていることがある'],
+  icicle: ['つらら', '頭の 上に 来ると 落ちてくる'],
+  fallice: ['落ちてくる こおり', '氷が 落ちて 割れると 破片が 飛ぶ'],
+  chick: ['ペンギンの ヒナ', '皇帝ペンギンの 子ども。マンボを 追いかける'],
+  fugu: ['フグ', '体力が 減ると 膨らむ。倒すと トゲが 飛ぶ'],
+  utsubo: ['ウツボ', '穴から 顔を 出して かみついてくる'],
+  anko: ['アンコウ', '光る 提灯で おびき寄せて 丸のみしようとする'],
+  kame: ['ウミガメ', '甲羅は かたい。後ろ向きの ときが 狙い目'],
+  maguro: ['マグロ', '線が 見えたら 合図。すごい 速さで 横切る'],
+  kajiki: ['カジキ', '狙いを 定めてから 長い 吻で 突進する'],
+  same: ['サメ', '背びれが 見えたら 次は 大きな 口が 来る'],
+  tobiuo: ['トビウオ', '水面から 飛び出して 滑空する'],
+  pot: ['ツボ', '床に 並んだ ツボ。中身は お楽しみ'],
+  wisp: ['鬼火（ウィスプ）', 'ゆらゆらと マンボを 追いかけてくる'],
+  kodaigyo: ['古代魚', 'シーラカンスの 仲間の 小さな 魚'],
+  ikaS: ['ダイオウイカ（子）', '大きな イカ。スミを 吐いて 逃げる'],
+  fighter: ['戦闘機', '宇宙から 来た 小さな 戦闘機'],
+  ufo: ['UFO', '光の 柱で 引き寄せようとする'],
+  rocketE: ['ロケット', '地面から 打ち上がる ロケット'],
+  ship: ['宇宙船', '戦闘機を 次々に 出してくる 大きな 船'],
+  astro: ['宇宙飛行士', '倒すと 命綱が 切れて 飛んでいく'],
+  sat: ['人工衛星', 'パネルは かたいが 本体は 狙える'],
+  meteor: ['隕石', '割れると 小さな 隕石に 分かれる'],
+  meteorF: ['落ちる 隕石', '線の 先に 落ちてくる 大きな 隕石'],
+  usagi: ['ウサギ兵', '月面で 跳ねながら お餅を 投げる'],
+  const: ['星座', '星を 全部 こわすと 崩れる'],
+  sgrey: ['ちびグレイ', 'テレパシーで 攻撃してくる 小さな 宇宙人'],
+  turret: ['壁の砲台', '壁に ついて マンボを 狙う'],
+  mochiWall: ['お餅の壁', 'やわらかくて マンボを 押し戻す 壁'],
+};
+function zukanList() {
+  const list = [];
+  Object.keys(ENEMY).forEach(k => { const m = ZUKAN_META[k] || [k, '']; list.push({ key: k, name: m[0], desc: m[1], kind: 'enemy' }); });
+  Object.entries(MID_DEF).forEach(([k, d]) => list.push({ key: k, name: d.name, desc: '中ボス', kind: 'mid', def: d }));
+  Object.entries(BOSS_DEF).forEach(([k, d]) => list.push({ key: k, name: d.name, desc: 'ボス', kind: 'boss', def: d }));
+  return list;
+}
+function showZukan(page) {
+  const list = zukanList(), per = 6, pages = Math.max(1, Math.ceil(list.length / per));
+  page = clamp(page, 0, pages - 1);
+  const seen = k => SAVE.data.zukan.includes(k);
+  UI.show({
+    title: 'うみの ずかん', back: showTitle, cls: 'wide',
+    html: `<canvas id="zk" width="840" height="440"></canvas><p style="text-align:center">${SAVE.data.zukan.length} / ${list.length} しゅるい はっけん　（${page + 1} / ${pages} ページ）</p>`,
+    buttons: [
+      page > 0 && { label: 'まえの ページ', fn: () => showZukan(page - 1) },
+      page < pages - 1 && { label: 'つぎの ページ', fn: () => showZukan(page + 1) },
+      { label: '戻る', fn: showTitle, cls: 'sub' },
+    ],
+    onShow: p => {
+      const zc = p.querySelector('#zk'); if (!zc) return;
+      const c = zc.getContext('2d');
+      const savedW = W, savedG = G;
+      if (!W) W = { t: 1.2, stage: 0, scroll: 0, P: { x: -999, y: -999, alive: false }, eb: [], enemies: [], sp: 0 };
+      if (!G) G = { D: DIFFS.normal };
+      c.fillStyle = '#07203c'; c.fillRect(0, 0, 840, 440);
+      const drawTxt = (s, x, y, size, col, align = 'center') => { c.save(); c.font = `bold ${size}px "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); c.restore(); };
+      list.slice(page * per, page * per + per).forEach((en, i) => {
+        const cx = 140 + (i % 3) * 280, cy = 96 + Math.floor(i / 3) * 220, got = seen(en.key);
+        c.save(); c.strokeStyle = 'rgba(255,255,255,0.25)'; c.lineWidth = 2; c.beginPath(); c.roundRect ? c.roundRect(cx - 128, cy - 88, 256, 204, 12) : c.rect(cx - 128, cy - 88, 256, 204); c.stroke();
+        c.save(); c.translate(cx, cy - 18);
+        try {
+          if (en.kind === 'enemy') {
+            const d = ENEMY[en.key];
+            const dummy = { ph: 0.6, t: 1, x: 0, y: 0, r: 20, ax: 0, ay: 0, L: 100, hp: d.hp, maxHp: d.hp, y0: 0, bt: 2, seed: 2, spin: 1, sz: 3, h: 60, ceil: false, red: false, open: 0, kind: 'orion', k: 1, alive: null, nhp: null, st: undefined, ext: 0.6, hx: 0, hy: 0, dx: -1, dy: 0, ly: GH };
+            if (en.key === 'const' && typeof CONSTELLATIONS !== 'undefined') { dummy.alive = CONSTELLATIONS.orion.nodes.map(() => true); dummy.nhp = CONSTELLATIONS.orion.nodes.map(() => 3); }
+            c.scale(1.5, 1.5); d.draw(c, dummy);
+          } else {
+            const dummy = { t: 1, st: 'idle', m: 'idle', flash: 0, rot: 0, s: en.def.s, x: 0, y: 0, phase: 0, open: 0, raise: 0, brain: false, pound: 0.5, clones: [], form: 'ship', ti: 0, shipA: 1, build: 2, f: (en.key === 'rush' && typeof makeFigure === 'function') ? makeFigure('emperor') : null, figs: [], fi: 0, atk: 9, fireT: 9 };
+            c.scale(en.kind === 'boss' ? 0.42 : 0.55, en.kind === 'boss' ? 0.42 : 0.55); en.def.draw(c, dummy);
+          }
+        } catch (e) { /* 絵が出ない種類は名前だけ表示する */ }
+        c.restore();
+        if (!got) { c.fillStyle = 'rgba(3,10,22,0.78)'; c.fillRect(cx - 126, cy - 86, 252, 128); drawTxt('？？？', cx, cy - 18, 30, '#9fc6e8'); }
+        drawTxt(got ? en.name : '？？？', cx, cy + 62, 19, got ? '#ffffff' : '#8aa8c8');
+        if (got && en.desc) { const ds = en.desc; drawTxt(ds.length > 21 ? ds.slice(0, 21) : ds, cx, cy + 90, 12.5, '#b9d6f2'); if (ds.length > 21) drawTxt(ds.slice(21), cx, cy + 106, 12.5, '#b9d6f2'); }
+        c.restore();
+      });
+      W = savedW; G = savedG;
+    },
   });
 }
 function showScores() {
@@ -5896,9 +6060,10 @@ function showHowto() {
 <tr><td>泡ショット</td><td>自動（設定でOFFにするとZで撃つ）</td><td>自動</td></tr>
 <tr><td>大泡（溜め撃ち）</td><td>Z（Space）長押し→離す</td><td>ショットボタン長押し→離す</td></tr>
 <tr><td>助っ人</td><td>C</td><td>助っ人ボタン</td></tr>
+<tr><td>おたすけマンボ</td><td colspan="2">設定でONにすると大泡を自動で撃つ。移動（ドラッグ）だけで遊べる</td></tr>
 <tr><td>ポーズ</td><td>P／Esc</td><td>Ⅱボタン</td></tr>
 <tr><td>全画面</td><td>F／右上のボタン</td><td>スタート時に自動（右上のボタンでも）</td></tr></table>
-<p><b>パワーアップ</b>：オキアミやエビを1つ食べるたびに、スピード→ウニ→ツイン→チビ→ジェット→ホタテ…の順で自動で1段階強くなる（最大Lv${POWER_MAX}）。ミスすると2段階下がる（やさしいは1段階）。画面下の点滅している枠が次に強くなる能力。<br>
+<p><b>パワーアップ</b>：オキアミやエビを1つ食べるたびに、スピード→ウニ→ツイン→チビ→ジェット→ホタテ…の順で自動で1段階強くなる（最大Lv${POWER_MAX}）。ミスすると2段階下がる（やさしいは1段階、キッズは下がらない）。画面下の点滅している枠が次に強くなる能力。<br>
 <b>泡ぶつけ連鎖</b>：大泡で敵を閉じ込め、マンボで体当たりするか泡を当てると、押し出された泡が敵を次々に倒す。4連鎖以上でオキアミ。<br>
 <b>アイテム</b>：クラゲ＝画面の雑魚を一掃、イカ＝助っ人をもう1回、真珠＝1UP（氷ブロックの中に隠れている）。<br>
 <b>助っ人</b>：倒して正気に戻したボスだけが仲間になる（時間切れで逃げたボスは加わらない）。1ステージに1回呼べる。何人もいるときは呼ぶたびに交代し、次に来る助っ人は画面右下に出る。<br>
@@ -5952,20 +6117,52 @@ function stageClear() {
   const grow = FORM_BY_STAGE[i + 1] > FORM_BY_STAGE[i] ? `<p class="hi">マンボが成長した！（${forms[FORM_BY_STAGE[i]]} → ${forms[FORM_BY_STAGE[i + 1]]}）</p>` : '';
   const help = W.gotHelper ? `<p class="hi">助っ人「${HELPERS[W.gotHelper].name}」が仲間になった！<br><small>${HELPERS[W.gotHelper].note}</small></p>` : W.bossBonus > 0 ? '' : '<p>ボスに逃げられたので、助っ人は加わらなかった。</p>';
   const last = i >= LAST_STAGE;
+  W.clearT0 = APP.t; W.clearStamp = firstStamp;
   UI.show({
     title: `STAGE ${i + 1} CLEAR!`,
-    html: `<table class="res"><tr><td>撃破率</td><td class="r">${rate}%</td></tr><tr><td>ボス撃破ボーナス</td><td class="r">${W.bossBonus.toLocaleString()}</td></tr><tr><td>ノーミスボーナス</td><td class="r">${nm.toLocaleString()}</td></tr><tr><td>スコア</td><td class="r">${G.score.toLocaleString()}</td></tr></table>${help}${stampHtml}${last ? '' : grow}`,
+    html: `<table class="res"><tr><td>撃破率</td><td class="r">${rate}%</td></tr><tr><td>ボス撃破ボーナス</td><td class="r">${W.bossBonus.toLocaleString()}</td></tr><tr><td>ノーミスボーナス</td><td class="r">${nm.toLocaleString()}</td></tr><tr><td>スコア</td><td class="r" id="clrScore">0</td></tr></table>${help}${stampHtml}${last ? '' : grow}`,
     buttons: [last ? { label: 'エンディングへ', fn: showEnding } : { label: `${stageLabel(i + 1)} へ`, fn: () => startStage(i + 1, G.keep) }],
+    /* S-04: スコアをカウントアップ表示する */
+    onShow: p => {
+      const el = p.querySelector('#clrScore'); if (!el) return;
+      const target = G.score, t0 = performance.now();
+      const iv = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / 900); el.textContent = Math.round(target * (1 - Math.pow(1 - u, 3))).toLocaleString(); if (u >= 1) clearInterval(iv); }, 30);
+    },
   });
+}
+/* S-04: クリア画面の後ろで、マンボとチビが踊り、紙吹雪が舞い、スタンプが「ポン」と押される */
+function drawClearCelebration() {
+  if (!W || W.clearT0 == null) return;
+  const t = APP.t - W.clearT0, cols = ['#ffd35a', '#ff9ab0', '#8ad8ff', '#b0ffc8', '#ffffff'];
+  ctx.save();
+  for (let i = 0; i < 26; i++) {
+    const x = (i * 167 + 40) % GW, y = ((i * 131 + t * (46 + (i % 5) * 14)) % (GH + 30)) - 15, r = 3 + (i % 3);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * (2 + (i % 4)) + i); ctx.fillStyle = cols[i % cols.length]; ctx.globalAlpha = 0.85; ctx.fillRect(-r, -r * 0.6, r * 2, r * 1.2); ctx.restore();
+  }
+  const bounce = Math.abs(Math.sin(t * 5.2)) * 16, bounce2 = Math.abs(Math.sin(t * 5.2 + 0.7)) * 12;
+  ctx.save(); ctx.translate(120, GH - 92 - bounce); ctx.scale(0.95, 0.95); ART.manbo(ctx, APP.t * 1.4, { stage: 2, mood: 'happy', tilt: Math.sin(t * 5.2) * 0.12 }); ctx.restore();
+  ctx.save(); ctx.translate(196, GH - 84 - bounce2); ART.chibi(ctx, APP.t * 1.4, { phase: 1 }); ctx.restore();
+  ctx.save(); ctx.translate(GW - 118, GH - 92 - bounce2); ART.chibi(ctx, APP.t * 1.4, { phase: 3 }); ctx.restore();
+  if (W.clearStamp) {
+    const u = clamp(t / 0.45, 0, 1), s = 1 + 1.25 * (1 - u) * (1 - u);
+    ctx.save(); ctx.translate(GW - 130, 118); ctx.rotate(-0.18); ctx.scale(s, s); ctx.globalAlpha = Math.min(1, t * 4);
+    C(ctx, 0, 0, 47); ctx.fillStyle = 'rgba(255,211,90,0.92)'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#fff3b0'; ctx.stroke();
+    ctx.font = '44px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎖', 0, 2);
+    ctx.restore();
+    if (u >= 1) txt('スタンプ！', GW - 130, 182, 17, '#ffd35a', 'center');
+  }
+  ctx.restore();
 }
 function gameOver() {
   APP.state = 'over'; MUSIC.play('over'); SE.chargeStop();
   const can = G.continues > 0;
+  const kids = !!(G.D && G.D.kids);
   UI.show({
     title: 'GAME OVER',
     html: `<p>スコア <b>${G.score.toLocaleString()}</b></p>`,
     buttons: [
-      can && { label: 'コンティニュー', note: `残り ${G.continues === Infinity ? '∞' : G.continues} 回・このステージの最初から`, fn: () => { G.continues--; G.lives = G.D.lives; startStage(W.stage, null); } },
+      /* B-02/G-04: キッズはパワーをそのまま保持（キッズの約束）。他難易度はLv半分＋開始直後にオキアミ2個 */
+      can && { label: 'コンティニュー', note: `残り ${G.continues === Infinity ? '∞' : G.continues} 回・このステージの最初から` + (kids ? '・パワーは そのまま' : '・パワーは はんぶん＋オキアミ2こ'), fn: () => { G.continues--; G.lives = G.D.lives; const keep = kids ? keepPowers() : { lv: Math.floor(((W && W.P) ? W.P.lv : 0) / 2) }; startStage(W.stage, keep); if (!kids) { spawnItem('krill', 340, GH / 2 - 50); spawnItem('krill', 450, GH / 2 + 50); } } },
       { label: 'おわる', fn: () => { SAVE.data.resume = null; SAVE.save(); endSession(W.stage + 1); } },
     ],
   });
@@ -6005,7 +6202,8 @@ function drawPowerHUD(P) {
     ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, gy - 13, gw, 26, 8) : ctx.rect(x, gy - 13, gw, 26);
     ctx.fillStyle = b.own ? 'rgba(255,220,90,0.92)' : 'rgba(8,26,52,0.6)'; ctx.fill();
     ctx.lineWidth = isNext ? 3 : 2; ctx.strokeStyle = isNext ? `rgba(255,240,140,${0.4 + 0.6 * blink})` : b.own ? '#fff' : 'rgba(255,255,255,0.35)'; ctx.stroke(); ctx.restore();
-    txt(b.label + (b.n > 1 ? b.n : ''), x + gw / 2, gy, 14, b.own ? '#1d2b45' : '#dfe9f5', 'center');
+    /* B-06: 所有時は明るい地に濃い文字を縁取りなしで描き、読めるようにする */
+    txt(b.label + (b.n > 1 ? b.n : ''), x + gw / 2, gy, 14, b.own ? '#1d2b45' : '#dfe9f5', 'center', 1, 'bold', b.own);
     if (isNext) txt('NEXT', x + gw / 2, gy - 22, 11, `rgba(255,240,140,${0.5 + 0.5 * blink})`, 'center');
   });
 }
@@ -6099,7 +6297,8 @@ function drawHUD() {
     if (nx) txt(`つぎ：${HELPERS[nx].name}`, GW - 48, GH - 44, 12, '#cfe3f7', 'right');
   }
   if (G.D && G.D.kids) { for (let i = 0; i < 3; i++) txt('♥', 16 + i * 24, 74, 20, i < (W.P ? W.P.hearts : 3) ? '#ff6b8a' : 'rgba(255,255,255,0.25)'); }
-  if (G.cheated || cheatActive()) txt('CHEAT', 16, 68, 13, '#ff9ad5');
+  /* B-07: キッズのハート表示（y=74）と重ならないよう、キッズでは CHEAT を下にずらす */
+  if (G.cheated || cheatActive()) txt('CHEAT', 16, (G.D && G.D.kids) ? 102 : 68, 13, '#ff9ad5');
   drawPowerHUD(P);
   const z = W.boss || W.mid;
   if (z && z.st !== 'enter' && z.hp > 0) {
@@ -6147,6 +6346,7 @@ function render() {
   if (APP.state === 'ending') { drawEnding(); return; }
   if (APP.state === 'title' || !W) { drawTitleScene(APP.t); return; }
   drawWorld(); applyWarp(); drawHUD();
+  if (APP.state === 'clear') drawClearCelebration();
 }
 /* ---------------- loop ---------------- */
 const perf = { ema: 16.7, slow: 0, last: 0 };
@@ -6258,7 +6458,7 @@ function wireInput() {
 }
 window.addEventListener('DOMContentLoaded', () => {
   cv = $id('cv'); ctx = cv.getContext('2d');
-  SAVE.load(); applySettings(); layout(); wireInput();
+  SAVE.load(); applySettings(); applyTouchLayout(); layout(); wireInput();
   window.__game = () => ({ state: APP.state, stage: W && W.stage, scroll: W && Math.round(W.scroll), boss: W && W.boss && { hp: Math.round(W.boss.hp), st: W.boss.st, m: W.boss.m }, mid: W && W.mid && { hp: W.mid.hp, st: W.mid.st }, score: G && G.score, lives: G && G.lives, enemies: W && W.enemies.length, done: W && W.done, q: BG_OPT.quality });
   if (AUTOPLAY) { SAVE.data.guided = false; newSession('normal', +(QS.get('stage') || 0)); startStage(G.stage, null); }
   else showTitle();
