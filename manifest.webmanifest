@@ -4,7 +4,7 @@
   "description": "マンボウが活躍する海のシューティングゲーム",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "landscape",
   "background_color": "#020a16",
   "theme_color": "#020a16",
